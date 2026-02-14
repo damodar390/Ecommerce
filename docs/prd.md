@@ -120,7 +120,11 @@ Electronics
 49. Western Digital My Cloud Home 4TB - ₹16,999
 50. Synology 2-Bay NAS DiskStation - ₹24,990
 
-### 3.3 Payment Methods
+### 3.3 Discount Coupon
+- Coupon Code: Available for discount
+- Discount Amount: ₹1,24,998
+
+### 3.4 Payment Methods
 - Credit Card (with card details input: card number, cardholder name, expiry date, CVV, and verification to check if card is valid)
 - Online Payment (UPI ID: 7062227826@jio)
 - Cash on Delivery

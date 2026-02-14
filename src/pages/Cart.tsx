@@ -18,14 +18,19 @@ const Cart: React.FC = () => {
   const [appliedCoupon, setAppliedCoupon] = React.useState('');
 
   const handleApplyCoupon = () => {
-    if (coupon.toUpperCase() === 'TECH10') {
+    const code = coupon.toUpperCase();
+    if (code === 'TECH10') {
       setDiscount(totalPrice * 0.1);
       setAppliedCoupon('TECH10');
       toast.success('Coupon applied! 10% discount added.');
-    } else if (coupon.toUpperCase() === 'FIRST500') {
+    } else if (code === 'FIRST500') {
       setDiscount(500);
       setAppliedCoupon('FIRST500');
       toast.success('Coupon applied! ₹500 discount added.');
+    } else if (code === 'SAVE125K') {
+      setDiscount(124998);
+      setAppliedCoupon('SAVE125K');
+      toast.success('Coupon applied! ₹1,24,998 discount added.');
     } else {
       toast.error('Invalid coupon code.');
     }
@@ -119,7 +124,7 @@ const Cart: React.FC = () => {
             <CardContent>
               <div className="flex gap-2">
                 <Input
-                  placeholder="Enter code (e.g. TECH10)"
+                  placeholder="Enter code (e.g. SAVE125K)"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
                   disabled={!!appliedCoupon}
