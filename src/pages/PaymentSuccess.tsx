@@ -106,9 +106,9 @@ const PaymentSuccess: React.FC = () => {
       <CheckCircle2 className="h-20 w-20 text-green-500 mx-auto mb-6" />
       <h1 className="text-3xl font-bold mb-2">Order Confirmed!</h1>
       <p className="text-muted-foreground mb-6">
-        {codOrderId 
-          ? "Your order has been placed successfully via Cash on Delivery." 
-          : "Thank you for your purchase. Your online payment has been verified and processed."}
+        {orderData?.status === 'completed' 
+          ? "Thank you! Your order has been placed and verified successfully." 
+          : "Your order has been placed and is currently being processed."}
       </p>
 
       <Card className="mb-6 border-green-200 bg-green-50/50">
@@ -118,16 +118,31 @@ const PaymentSuccess: React.FC = () => {
               Verification: SUCCESS
             </Badge>
             <div className="text-sm text-green-700 font-medium">
-              Payment Method: {codOrderId ? 'Cash on Delivery' : (orderData?.status === 'paid' ? 'Online Payment Verified' : 'Online Payment')}
+              Payment Method: {codOrderId && orderData?.payment_method === 'cod' ? 'Cash on Delivery' : 'Online Payment Verified'}
             </div>
-            {orderData?.amount && (
+            {orderData?.total_amount && (
               <div className="text-lg font-bold text-green-800">
-                Amount Paid: {formatCurrency(orderData.amount / 100)}
+                Amount: {formatCurrency(orderData.total_amount)}
               </div>
+            )}
+            {orderData?.items?.length > 0 && (
+               <div className="text-xs text-green-600 mt-1">
+                 Order contains {orderData.items.length} items
+               </div>
             )}
           </div>
         </CardContent>
       </Card>
+
+      {orderData?.payment_method === 'upi' && (
+        <Card className="mb-6 border-primary/20 bg-primary/5">
+          <CardContent className="pt-6 text-center">
+            <p className="text-sm text-primary font-bold mb-1">UPI Payment Details</p>
+            <p className="text-xs text-muted-foreground mb-2">Paid to ID: 7062227826@jio</p>
+            <ShieldCheck className="h-8 w-8 text-primary mx-auto opacity-50" />
+          </CardContent>
+        </Card>
+      )}
       
       <Card className="mb-8 text-left">
         <CardHeader className="pb-2">

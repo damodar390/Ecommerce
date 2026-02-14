@@ -72,11 +72,11 @@ const Checkout: React.FC = () => {
       }
 
       if (data.code === 'SUCCESS') {
-        if (data.data.isCOD) {
-          toast.success('Order placed successfully (Cash on Delivery)');
+        if (data.data.isPlaced) {
+          toast.success('Order placed successfully!');
           clearCart();
           navigate(`/payment-success?order_id=${data.data.orderId}`);
-        } else {
+        } else if (data.data.url) {
           window.open(data.data.url, '_blank');
           toast.success('Redirecting to payment...');
         }
