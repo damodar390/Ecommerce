@@ -36,7 +36,8 @@ An e-commerce website for selling electronics products, featuring user authentic
 - Shipping address input
 - Payment method selection: credit card, online payment, and cash on delivery
 - Credit card details input form (card number, cardholder name, expiry date, CVV)
-- Credit card verification: validate card details before processing payment
+- Credit card verification: validate card details and verify if the card is valid before processing payment
+- Online payment via UPI: provide UPI ID 7062227826@jio for payment
 - Online payment verification: verify payment status after transaction
 - Order confirmation page displaying order placed successfully message after clicking pay button
 - Order summary before final submission
@@ -119,6 +120,6 @@ Electronics
 50. Synology 2-Bay NAS DiskStation - ₹24,990
 
 ### 3.3 Payment Methods
-- Credit Card (with card details input: card number, cardholder name, expiry date, CVV)
-- Online Payment
+- Credit Card (with card details input: card number, cardholder name, expiry date, CVV, and verification to check if card is valid)
+- Online Payment (UPI ID: 7062227826@jio)
 - Cash on Delivery

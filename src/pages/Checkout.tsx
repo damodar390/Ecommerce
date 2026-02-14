@@ -10,7 +10,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/db/supabase';
 import { toast } from 'sonner';
-import { CreditCard, Wallet, MapPin, Truck } from 'lucide-react';
+import { CreditCard, Wallet, MapPin, Truck, ShieldCheck } from 'lucide-react';
 
 import { formatCurrency } from '@/lib/utils';
 
@@ -176,13 +176,28 @@ const Checkout: React.FC = () => {
                   className="flex items-center justify-between border p-4 rounded-lg cursor-pointer hover:bg-accent transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <RadioGroupItem value="amazon_pay" id="online" />
+                    <RadioGroupItem value="upi" id="online" />
                     <div className="flex items-center gap-2">
                       <Wallet className="h-4 w-4" />
-                      <span>Online Payment</span>
+                      <span>Online Payment (UPI)</span>
                     </div>
                   </div>
                 </Label>
+
+                {paymentMethod === 'upi' && (
+                  <div className="p-4 border rounded-lg bg-primary/5 border-primary/20 space-y-2">
+                    <div className="flex items-center gap-2 text-primary font-bold">
+                      <ShieldCheck className="h-5 w-5" />
+                      <span>UPI ID Verified</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Pay directly to our UPI ID: <span className="font-mono font-bold text-foreground bg-primary/10 px-2 py-0.5 rounded">7062227826@jio</span>
+                    </p>
+                    <p className="text-[10px] text-muted-foreground italic">
+                      * You will be redirected to complete the payment via secure gateway.
+                    </p>
+                  </div>
+                )}
 
                 <Label
                   htmlFor="cod"

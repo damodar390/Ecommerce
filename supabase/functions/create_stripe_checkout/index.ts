@@ -183,6 +183,9 @@ Deno.serve(async (req) => {
 
         const origin = req.headers.get("origin") || "";
         const paymentMethods = request.payment_method_types || ['card'];
+        
+        // Ensure UPI is supported if requested
+        const stripePaymentMethods = paymentMethods.map(m => m === 'upi' ? 'upi' : m);
 
         if (paymentMethods.includes('cod')) {
             const { order } = await createCODOrder(
@@ -211,7 +214,7 @@ Deno.serve(async (req) => {
             user?.id || null,
             request.items,
             request.currency || 'inr',
-            paymentMethods,
+            stripePaymentMethods,
             origin,
             request.shipping_address
         );

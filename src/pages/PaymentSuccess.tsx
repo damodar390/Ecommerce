@@ -118,7 +118,7 @@ const PaymentSuccess: React.FC = () => {
               Verification: SUCCESS
             </Badge>
             <div className="text-sm text-green-700 font-medium">
-              Payment Method: {codOrderId ? 'Cash on Delivery' : (orderData?.currency?.toUpperCase() || 'INR') + ' Card Payment'}
+              Payment Method: {codOrderId ? 'Cash on Delivery' : (orderData?.status === 'paid' ? 'Online Payment Verified' : 'Online Payment')}
             </div>
             {orderData?.amount && (
               <div className="text-lg font-bold text-green-800">
