@@ -22,6 +22,9 @@ interface AuthContextType {
   loading: boolean;
   signInWithUsername: (username: string, password: string) => Promise<{ error: Error | null }>;
   signUpWithUsername: (username: string, password: string) => Promise<{ error: Error | null }>;
+  signUp: (emailOrPhone: string, password?: string, isPhone?: boolean) => Promise<{ error: Error | null }>;
+  verifyOtp: (emailOrPhone: string, token: string, type: 'signup' | 'sms_login' | 'email_login' | 'phone_change' | 'email_change' | 'recovery') => Promise<{ error: Error | null }>;
+  signIn: (emailOrPhone: string, password?: string, isPhone?: boolean) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -107,6 +110,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const signUp = async (emailOrPhone: string, password?: string, isPhone?: boolean) => {
+    try {
+      if (!password) throw new Error("Password is required for registration");
+      const { error } = await supabase.auth.signUp(
+        isPhone 
+          ? { phone: emailOrPhone, password } 
+          : { email: emailOrPhone, password }
+      );
+      if (error) throw error;
+      return { error: null };
+    } catch (error) {
+      return { error: error as Error };
+    }
+  };
+
+  const verifyOtp = async (emailOrPhone: string, token: string, type: any) => {
+    try {
+      const { error } = await supabase.auth.verifyOtp(
+        isPhoneValue(emailOrPhone)
+          ? { phone: emailOrPhone, token, type }
+          : { email: emailOrPhone, token, type }
+      );
+      if (error) throw error;
+      return { error: null };
+    } catch (error) {
+      return { error: error as Error };
+    }
+  };
+
+  const signIn = async (emailOrPhone: string, password?: string, isPhone?: boolean) => {
+    try {
+      if (!password) throw new Error("Password is required");
+      const { error } = await supabase.auth.signInWithPassword(
+        isPhone 
+          ? { phone: emailOrPhone, password } 
+          : { email: emailOrPhone, password }
+      );
+      if (error) throw error;
+      return { error: null };
+    } catch (error) {
+      return { error: error as Error };
+    }
+  };
+
+  const isPhoneValue = (val: string) => /^\+?[1-9]\d{1,14}$/.test(val) || /^\d{10,12}$/.test(val);
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -114,7 +163,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signInWithUsername, signUpWithUsername, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      profile, 
+      loading, 
+      signInWithUsername, 
+      signUpWithUsername, 
+      signUp,
+      verifyOtp,
+      signIn,
+      signOut, 
+      refreshProfile 
+    }}>
       {children}
     </AuthContext.Provider>
   );

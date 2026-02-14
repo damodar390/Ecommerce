@@ -11,8 +11,9 @@ An e-commerce website for selling electronics products, featuring user authentic
 ## 2. Core Features
 
 ### 2.1 Login Page
-- User registration functionality
-- User login with email and password
+- User registration functionality with email or mobile number
+- OTP verification during first-time registration
+- User login with email/mobile and password
 - Password recovery option
 - Session management for logged-in users
 
