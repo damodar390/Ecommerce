@@ -25,6 +25,8 @@ interface CheckoutRequest {
     currency?: string;
     payment_method_types?: string[];
     shipping_address?: any;
+    discount_amount?: number;
+    coupon_code?: string;
 }
 
 function ok(data: any): Response {
@@ -142,16 +144,19 @@ async function createCODOrder(
     userId: string | null,
     items: OrderItem[],
     currency: string,
-    shippingAddress: any
+    shippingAddress: any,
+    discountAmount: number = 0
 ) {
     const { formattedItems, totalAmount } = processOrderItems(items);
+    const shippingFee = totalAmount > 1000000 ? 0 : 49900;
+    const finalTotal = totalAmount - Math.round(discountAmount * 100) + shippingFee;
 
     const { data: order, error } = await supabase
         .from("orders")
         .insert({
             user_id: userId,
             items: formattedItems,
-            total_amount: totalAmount / 100,
+            total_amount: Math.max(0, finalTotal) / 100,
             currency: currency.toLowerCase(),
             status: "pending",
             shipping_address: shippingAddress,
@@ -192,7 +197,8 @@ Deno.serve(async (req) => {
         user?.id || null,
         request.items,
         request.currency || 'inr',
-        request.shipping_address
+        request.shipping_address,
+        request.discount_amount || 0
       );
 
       // Mark as completed immediately to satisfy "order place successfully"

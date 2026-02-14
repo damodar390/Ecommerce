@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ordersApi } from '@/db/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
+import { supabase } from '@/db/supabase';
 import { toast } from 'sonner';
-import type { Order } from '@/types';
+import type { Order, Product } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Package, Calendar, CreditCard, ChevronRight, RefreshCw } from 'lucide-react';
@@ -13,6 +15,7 @@ import { formatCurrency } from '@/lib/utils';
 
 const OrderHistory: React.FC = () => {
   const { user } = useAuth();
+  const { addItem } = useCart();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,15 +56,35 @@ const OrderHistory: React.FC = () => {
     );
   }
 
-  const handleReorder = (order: Order) => {
-    order.items.forEach((item: any) => {
-      // Find the product and add to cart
-      // Note: We'd ideally fetch the latest product data, but for reorder we can try to add what we have.
-      // Since addItem takes a Product object, we need to be careful.
-      // Let's just navigate to the product page or show a toast that they should add items again
-      // for better data integrity.
-    });
-    toast.info('To reorder, please visit the product pages to ensure availability.');
+  const handleReorder = async (order: Order) => {
+    toast.loading('Adding items to cart...');
+    try {
+      // For reorder, we try to fetch current product data to ensure availability
+      const { data: allProducts } = await supabase.from('products').select('*');
+      if (!allProducts) throw new Error('Could not fetch products');
+
+      let addedCount = 0;
+      for (const item of order.items) {
+        const product = (allProducts as Product[]).find(p => p.name === item.name);
+        if (product) {
+          // Add to cart with stored quantity
+          for (let i = 0; i < item.quantity; i++) {
+            addItem(product);
+          }
+          addedCount++;
+        }
+      }
+
+      toast.dismiss();
+      if (addedCount > 0) {
+        toast.success(`Added ${addedCount} items back to your cart!`);
+      } else {
+        toast.error('Some items may no longer be available.');
+      }
+    } catch (err) {
+      toast.dismiss();
+      toast.error('Failed to reorder items.');
+    }
   };
 
   const getStatusBadge = (status: string) => {

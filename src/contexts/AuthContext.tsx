@@ -98,12 +98,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpWithUsername = async (username: string, password: string) => {
     try {
       const email = `${username}@miaoda.com`;
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
+      // Use Edge Function to create a pre-confirmed user for usernames
+      const { data, error: functionError } = await supabase.functions.invoke('auth_helper', {
+        body: {
+          action: 'create_confirmed_user',
+          email,
+          password,
+          username
+        }
       });
 
-      if (error) throw error;
+      if (functionError) {
+        const errorMsg = await functionError?.context?.text();
+        throw new Error(errorMsg || functionError.message);
+      }
+      
+      if (data.error) throw new Error(data.error);
+
       return { error: null };
     } catch (error) {
       return { error: error as Error };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/db/supabase';
 import { toast } from 'sonner';
-import { CreditCard, Wallet, MapPin, Truck, ShieldCheck } from 'lucide-react';
+import { CreditCard, Wallet, MapPin, Truck, ShieldCheck, Tag } from 'lucide-react';
 
 import { formatCurrency } from '@/lib/utils';
 
@@ -18,6 +18,8 @@ const Checkout: React.FC = () => {
   const { items, totalPrice, totalCount, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { discount = 0, couponCode = '' } = location.state || {};
   const [loading, setLoading] = useState(false);
 
   const [address, setAddress] = useState({
@@ -25,7 +27,7 @@ const Checkout: React.FC = () => {
     address: '',
     city: '',
     zip: '',
-    country: 'USA'
+    country: 'India'
   });
 
   const [paymentMethod, setPaymentMethod] = useState('card');
@@ -41,7 +43,7 @@ const Checkout: React.FC = () => {
   }
 
   const shippingFee = totalPrice > 10000 ? 0 : 499;
-  const total = totalPrice + shippingFee;
+  const total = totalPrice - discount + shippingFee;
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +64,9 @@ const Checkout: React.FC = () => {
           })),
           currency: 'inr',
           payment_method_types: [paymentMethod],
-          shipping_address: address
+          shipping_address: address,
+          discount_amount: discount,
+          coupon_code: couponCode
         }
       });
 
@@ -277,6 +281,12 @@ const Checkout: React.FC = () => {
                   <span className="text-muted-foreground">Subtotal</span>
                   <span>{formatCurrency(totalPrice)}</span>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span className="flex items-center gap-1"><Tag className="h-3 w-3" /> Discount</span>
+                    <span>-{formatCurrency(discount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
                   <span>{shippingFee === 0 ? 'Free' : formatCurrency(shippingFee)}</span>

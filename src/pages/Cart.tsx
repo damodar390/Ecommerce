@@ -3,14 +3,33 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShoppingCart, Trash2, ArrowRight, Minus, Plus } from 'lucide-react';
+import { ShoppingCart, Trash2, ArrowRight, Minus, Plus, Tag } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 
 import { formatCurrency } from '@/lib/utils';
 
 const Cart: React.FC = () => {
   const { items, updateQuantity, removeItem, totalPrice, totalCount } = useCart();
   const navigate = useNavigate();
+  const [coupon, setCoupon] = React.useState('');
+  const [discount, setDiscount] = React.useState(0);
+  const [appliedCoupon, setAppliedCoupon] = React.useState('');
+
+  const handleApplyCoupon = () => {
+    if (coupon.toUpperCase() === 'TECH10') {
+      setDiscount(totalPrice * 0.1);
+      setAppliedCoupon('TECH10');
+      toast.success('Coupon applied! 10% discount added.');
+    } else if (coupon.toUpperCase() === 'FIRST500') {
+      setDiscount(500);
+      setAppliedCoupon('FIRST500');
+      toast.success('Coupon applied! ₹500 discount added.');
+    } else {
+      toast.error('Invalid coupon code.');
+    }
+  };
 
   if (items.length === 0) {
     return (
@@ -95,6 +114,32 @@ const Cart: React.FC = () => {
         <div className="space-y-6">
           <Card>
             <CardHeader>
+              <CardTitle>Discount Code</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Enter code (e.g. TECH10)"
+                  value={coupon}
+                  onChange={(e) => setCoupon(e.target.value)}
+                  disabled={!!appliedCoupon}
+                />
+                <Button variant="outline" onClick={handleApplyCoupon} disabled={!!appliedCoupon || !coupon}>
+                  Apply
+                </Button>
+              </div>
+              {appliedCoupon && (
+                <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
+                  <Tag className="h-3 w-3" />
+                  Code {appliedCoupon} applied!
+                  <button className="underline ml-2" onClick={() => { setAppliedCoupon(''); setDiscount(0); setCoupon(''); }}>Remove</button>
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -102,6 +147,12 @@ const Cart: React.FC = () => {
                 <span className="text-muted-foreground">Subtotal ({totalCount} items)</span>
                 <span>{formatCurrency(totalPrice)}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span className="flex items-center gap-1"><Tag className="h-3 w-3" /> Discount</span>
+                  <span>-{formatCurrency(discount)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
                 <span>{shippingFee === 0 ? 'Free' : formatCurrency(shippingFee)}</span>
@@ -109,11 +160,15 @@ const Cart: React.FC = () => {
               <Separator />
               <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
-                <span>{formatCurrency(totalPrice + shippingFee)}</span>
+                <span>{formatCurrency(totalPrice - discount + shippingFee)}</span>
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full h-12 gap-2" size="lg" onClick={() => navigate('/checkout')}>
+              <Button 
+                className="w-full h-12 gap-2" 
+                size="lg" 
+                onClick={() => navigate('/checkout', { state: { discount, couponCode: appliedCoupon } })}
+              >
                 Proceed to Checkout
                 <ArrowRight className="h-4 w-4" />
               </Button>

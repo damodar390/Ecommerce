@@ -37,7 +37,7 @@ const Login: React.FC = () => {
     }
     setLoading(false);
     if (result.error) {
-      if (result.error.message.toLowerCase().includes('confirm') || result.error.message.toLowerCase().includes('verify')) {
+      if (authType !== 'username' && (result.error.message.toLowerCase().includes('confirm') || result.error.message.toLowerCase().includes('verify'))) {
         toast.info('Please verify your account first.');
         setShowOtp(true);
       } else {
