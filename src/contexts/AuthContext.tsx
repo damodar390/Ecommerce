@@ -110,13 +110,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const formatPhone = (val: string) => {
+    const cleaned = val.replace(/\s+/g, '');
+    if (/^\d{10}$/.test(cleaned)) {
+      return `+91${cleaned}`;
+    }
+    if (/^\d{12}$/.test(cleaned) && cleaned.startsWith('91')) {
+      return `+${cleaned}`;
+    }
+    return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
+  };
+
   const signUp = async (emailOrPhone: string, password?: string, isPhone?: boolean) => {
     try {
       if (!password) throw new Error("Password is required for registration");
+      const formatted = isPhone ? formatPhone(emailOrPhone) : emailOrPhone;
+      
       const { error } = await supabase.auth.signUp(
         isPhone 
-          ? { phone: emailOrPhone, password } 
-          : { email: emailOrPhone, password }
+          ? { phone: formatted, password } 
+          : { email: formatted, password }
       );
       if (error) throw error;
       return { error: null };
@@ -127,10 +140,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyOtp = async (emailOrPhone: string, token: string, type: any) => {
     try {
+      const isPh = isPhoneValue(emailOrPhone);
+      const formatted = isPh ? formatPhone(emailOrPhone) : emailOrPhone;
+      
       const { error } = await supabase.auth.verifyOtp(
-        isPhoneValue(emailOrPhone)
-          ? { phone: emailOrPhone, token, type }
-          : { email: emailOrPhone, token, type }
+        isPh
+          ? { phone: formatted, token, type }
+          : { email: formatted, token, type }
       );
       if (error) throw error;
       return { error: null };
@@ -142,10 +158,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (emailOrPhone: string, password?: string, isPhone?: boolean) => {
     try {
       if (!password) throw new Error("Password is required");
+      const formatted = isPhone ? formatPhone(emailOrPhone) : emailOrPhone;
+      
       const { error } = await supabase.auth.signInWithPassword(
         isPhone 
-          ? { phone: emailOrPhone, password } 
-          : { email: emailOrPhone, password }
+          ? { phone: formatted, password } 
+          : { email: formatted, password }
       );
       if (error) throw error;
       return { error: null };

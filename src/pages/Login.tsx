@@ -37,7 +37,12 @@ const Login: React.FC = () => {
     }
     setLoading(false);
     if (result.error) {
-      toast.error(result.error.message);
+      if (result.error.message.toLowerCase().includes('confirm') || result.error.message.toLowerCase().includes('verify')) {
+        toast.info('Please verify your account first.');
+        setShowOtp(true);
+      } else {
+        toast.error(result.error.message);
+      }
     } else {
       toast.success('Logged in successfully');
       navigate(from, { replace: true });
@@ -80,6 +85,18 @@ const Login: React.FC = () => {
     }
   };
 
+  const handleResendOtp = async () => {
+    setLoading(true);
+    const isPh = isPhone(emailOrPhone);
+    const result = await signUp(emailOrPhone, password, isPh);
+    setLoading(false);
+    if (result.error) {
+      toast.error(result.error.message);
+    } else {
+      toast.success('OTP resent successfully.');
+    }
+  };
+
   if (showOtp) {
     return (
       <div className="flex items-center justify-center min-h-[calc(100vh-8rem)] px-4">
@@ -112,15 +129,26 @@ const Login: React.FC = () => {
               <Button className="w-full h-12 text-lg" type="submit" disabled={loading}>
                 {loading ? 'Verifying...' : 'Verify & Continue'}
               </Button>
-              <Button 
-                variant="ghost" 
-                className="w-full" 
-                type="button" 
-                disabled={loading}
-                onClick={() => setShowOtp(false)}
-              >
-                Back to Register
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button 
+                  variant="outline" 
+                  className="w-full" 
+                  type="button" 
+                  disabled={loading}
+                  onClick={handleResendOtp}
+                >
+                  Resend Code
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  className="w-full" 
+                  type="button" 
+                  disabled={loading}
+                  onClick={() => setShowOtp(false)}
+                >
+                  Back to Register
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
